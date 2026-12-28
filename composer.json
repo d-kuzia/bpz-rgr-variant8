@@ -1,0 +1,21 @@
+{
+    "name": "bpz/rgr-variant8",
+    "description": "РГР з дисципліни «Безпека програмного забезпечення», варіант 8 (DVWA, PHP): аудит завантаження файлів і обходу каталогів",
+    "type": "project",
+    "license": "proprietary",
+    "require": {
+        "php": ">=8.1",
+        "guzzlehttp/guzzle": "6.5.8"
+    },
+    "autoload": {
+        "files": [
+            "app/lib/path_guard.php",
+            "app/lib/upload_validator.php"
+        ]
+    },
+    "scripts": {
+        "test": "php tests/run.php",
+        "sast": "semgrep --config tools/sast/php-security.yml app/",
+        "audit-sca": "composer audit"
+    }
+}

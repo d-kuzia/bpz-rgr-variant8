@@ -1,0 +1,69 @@
+rules:
+  # CWE-98: контрольований користувачем шлях напряму потрапляє до файлової операції
+  - id: bpz-user-input-file-read
+    languages: [php]
+    severity: ERROR
+    message: >
+      Шлях, похідний від введення користувача, передається у файлову операцію без
+      канонізації (realpath) чи білого списку — CWE-22/CWE-98.
+    metadata:
+      cwe: ["CWE-22", "CWE-98"]
+      owasp: "A01:2021 Broken Access Control"
+    pattern-either:
+      - pattern: file_get_contents($DIR . $V)
+      - pattern: include($DIR . $V)
+      - pattern: require($DIR . $V)
+      - pattern: readfile($DIR . $V)
+      - patterns:
+          - pattern-inside: |
+              $P = $DIR . $V . $W;
+              ...
+          - pattern-either:
+              - pattern: file_get_contents($P, ...)
+              - pattern: include($P)
+              - pattern: require($P)
+              - pattern: readfile($P, ...)
+
+  # CWE-22: чорний список підрядків як «санітизація» шляху — антипатерн, обходиться
+  - id: bpz-blacklist-path-sanitizer
+    languages: [php]
+    severity: ERROR
+    message: >
+      Фільтрація шляху через str_replace('../', ...) є чорним списком і обходиться
+      вкладеними послідовностями (....//), абсолютними шляхами чи обгортками — CWE-22.
+    metadata:
+      cwe: ["CWE-22"]
+    pattern: str_replace([..., '../', ...], $R, $V)
+
+  # CWE-434: ім'я призначення для завантаженого файлу береться з імені клієнта
+  - id: bpz-upload-client-filename
+    languages: [php]
+    severity: ERROR
+    message: >
+      Ім'я збереження формується з basename() клієнтського імені файлу — дозволяє
+      завантажити виконуваний скрипт (shell.php) — CWE-434/CWE-646.
+    metadata:
+      cwe: ["CWE-434", "CWE-646"]
+      owasp: "A05:2021 Security Misconfiguration"
+    pattern-either:
+      - pattern: $T = $DIR . basename($F['name']);
+      - pattern: $T .= basename($F['name']);
+      - pattern: $DIR . basename($F['name'])
+
+  # CWE-646: перевірка типу спирається на заголовок Content-Type клієнта
+  - id: bpz-content-type-trust
+    languages: [php]
+    severity: WARNING
+    message: >
+      Перевірка типу файлу спирається на $_FILES[...]['type'] (заголовок клієнта),
+      який легко підробити. Перевіряйте реальний вміст (finfo/getimagesize) — CWE-646.
+    metadata:
+      cwe: ["CWE-646"]
+    pattern-either:
+      - pattern: $_FILES[$K]['type'] == $X
+      - pattern: $_FILES[$K]['type'] === $X
+      - pattern: $T = $_FILES[$K]['type'];
+      - pattern: $F['type'] === $X
+      - pattern: $F['type'] == $X
+      - pattern: $T = $F['type'];
+      - pattern: $T = $F['type'] ?? $D;

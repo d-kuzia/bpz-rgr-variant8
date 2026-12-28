@@ -1,0 +1,51 @@
+# Конвеєр CI/CD із вбудованим контролем захищеності (Етап 4).
+# Знахідки у навчальних прикладах виводяться окремо.
+name: security-ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  regression-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+      - name: Регресійні тести
+        run: php tests/run.php
+
+  sast:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Встановити semgrep
+        run: pip install semgrep
+      - name: SAST навчальних прикладів
+        run: semgrep --config tools/sast/php-security.yml app/vulnerable
+      - name: SAST виправленого коду та бібліотек
+        run: semgrep --config tools/sast/php-security.yml app/fixed app/lib --error --severity ERROR
+
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Сканування секретів
+        run: |
+          pip install detect-secrets
+          detect-secrets scan \
+            --exclude-files '^tools/secrets/detect-secrets-(before|after)\.json$' \
+            > "$RUNNER_TEMP/secrets.json"
+          python - "$RUNNER_TEMP/secrets.json" <<'PY'
+          import json
+          import sys
+
+          with open(sys.argv[1], encoding="utf-8") as report:
+              results = json.load(report)["results"]
+          for path, findings in results.items():
+              for finding in findings:
+                  print(f"{path}:{finding['line_number']} - {finding['type']}")
+          sys.exit(bool(results))
+          PY

@@ -1,0 +1,20 @@
+$ php tests/run.php
+ok   - A1 vuln_low читає файл поза каталогом (../../secret.txt)
+ok   - A2 vuln_low читає абсолютний системний шлях (/etc/hostname)
+ok   - A3 vuln_medium обходить чорний фільтр (....//....//)
+ok   - B1 fixed блокує ../../secret.txt
+ok   - B2 fixed блокує ....//....//secret.txt
+ok   - B3 fixed блокує абсолютний шлях /etc/passwd
+ok   - B4 fixed блокує обгортку php://filter
+ok   - B5 fixed блокує NUL-байт
+ok   - B6 fixed пропускає легітимну сторінку зі списку дозволених
+ok   - A4 vuln_low приймає shell.php
+ok   - A5 vuln_medium приймає shell.php з підробленим Content-Type
+ok   - B7 fixed відхиляє shell.php (розширення поза списком)
+ok   - B8 fixed відхиляє подвійне розширення shell.php.jpg
+ok   - B9 fixed відхиляє .jpg із PHP-вмістом (підробка Content-Type)
+ok   - B10 fixed відхиляє завеликий файл
+ok   - B11 fixed приймає справжній PNG і дає безпечне серверне ім'я
+
+1..16
+# passed 16, failed 0

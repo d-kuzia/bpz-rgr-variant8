@@ -1,0 +1,34 @@
+digraph DFD {
+  rankdir=LR;
+  graph [fontname="Liberation Serif", fontsize=12, nodesep=0.5, ranksep=0.9, bgcolor="white"];
+  node  [fontname="Liberation Serif", fontsize=11];
+  edge  [fontname="Liberation Serif", fontsize=10];
+
+  // Зовнішня сутність (поза межею довіри)
+  attacker [shape=box, style="bold", label="Зовнішня сутність:\nбраузер користувача /\nзловмисника"];
+
+  // Межа довіри — контейнер DVWA
+  subgraph cluster_tb {
+    label="Межа довіри: контейнер DVWA (127.0.0.1:8080)";
+    style="dashed"; color="#999999"; fontsize=12;
+
+    p1 [shape=ellipse, style=filled, fillcolor="#eef4ff",
+        label="P1\nОбробник завантаження\n(file_upload.php)"];
+    p2 [shape=ellipse, style=filled, fillcolor="#eef4ff",
+        label="P2\nОбробник сторінок\n(file_inclusion.php, ?page=)"];
+
+    d1 [shape=box, style="filled", fillcolor="#f3f3f3",
+        label="D1  Каталог завантажень\n(hackable/uploads)"];
+    d2 [shape=box, style="filled", fillcolor="#f3f3f3",
+        label="D2  Каталог сторінок\n(hackable/pages)"];
+    d3 [shape=box, style="filled", fillcolor="#fdeeee",
+        label="D3  Файлова система ОС\n(/etc, конфіги, вих. код)"];
+  }
+
+  attacker -> p1 [label="F1: HTTP POST файл\n(multipart)"];
+  p1 -> d1       [label="F2: запис файлу"];
+  attacker -> p2 [label="F3: HTTP GET ?page=…"];
+  p2 -> d2       [label="F4: читання сторінки"];
+  p2 -> d3       [label="F5: обхід каталогів\n(../../etc/passwd)", color="#c0392b", fontcolor="#c0392b", style=bold];
+  d1 -> attacker [label="F6: доступ до\nзавантаженого скрипту", color="#c0392b", fontcolor="#c0392b", style=bold];
+}

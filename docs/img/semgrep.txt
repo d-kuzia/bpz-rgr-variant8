@@ -1,0 +1,12 @@
+$ semgrep --config tools/sast/php-security.yml app/vulnerable
+
+ERROR   bpz-blacklist-path-sanitizer
+        file_inclusion.php:35
+ERROR   bpz-upload-client-filename
+        file_upload.php:19
+WARNING bpz-content-type-trust
+        file_upload.php:34
+WARNING bpz-content-type-trust
+        file_upload.php:60
+
+Ran 4 rules on 2 files: 4 findings.

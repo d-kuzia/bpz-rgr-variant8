@@ -1,0 +1,39 @@
+{
+  "component": "guzzlehttp/guzzle",
+  "version_before": "6.5.5",
+  "version_after": "6.5.8",
+  "advisories_before": [
+    {
+      "cve": "CVE-2022-29248",
+      "cwe": "CWE-565",
+      "fixed_in": "6.5.6",
+      "source": "https://github.com/advisories/GHSA-cwmx-hcrq-mhc3"
+    },
+    {
+      "cve": "CVE-2022-31042",
+      "cwe": "CWE-200",
+      "fixed_in": "6.5.7",
+      "source": "https://github.com/advisories/GHSA-f2wf-25xc-69c9"
+    },
+    {
+      "cve": "CVE-2022-31043",
+      "cwe": "CWE-200",
+      "fixed_in": "6.5.7",
+      "source": "https://github.com/advisories/GHSA-w248-ffj2-4v5q"
+    },
+    {
+      "cve": "CVE-2022-31090",
+      "cwe": "CWE-200",
+      "fixed_in": "6.5.8",
+      "source": "https://github.com/advisories/GHSA-25mq-v84q-4j7r"
+    },
+    {
+      "cve": "CVE-2022-31091",
+      "cwe": "CWE-200",
+      "fixed_in": "6.5.8",
+      "source": "https://github.com/advisories/GHSA-q559-8m2m-g699"
+    }
+  ],
+  "advisories_after": [],
+  "status": "fixed"
+}
