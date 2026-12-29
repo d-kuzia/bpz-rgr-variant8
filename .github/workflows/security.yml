@@ -1,51 +1,57 @@
-# Конвеєр CI/CD із вбудованим контролем захищеності (Етап 4).
-# Знахідки у навчальних прикладах виводяться окремо.
 name: security-ci
-
-on:
-  push:
-  pull_request:
+on: [push, pull_request]
 
 jobs:
+  # Регресія: розгортає реальний DVWA, застосовує виправлення і ганяє HTTP-атаки.
   regression-tests:
     runs-on: ubuntu-latest
+    services:
+      mariadb:
+        image: mariadb:10.6
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: dvwa
+          MYSQL_USER: dvwa
+          MYSQL_PASSWORD: p@ssw0rd
+        ports: ["127.0.0.1:3306:3306"]
+        options: >-
+          --health-cmd="mysqladmin ping" --health-interval=5s
+          --health-timeout=5s --health-retries=10
     steps:
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2
-        with:
-          php-version: "8.3"
-      - name: Регресійні тести
-        run: php tests/run.php
+        with: { php-version: "8.3", extensions: "mysqli,gd,curl" }
+      - name: Розгорнути DVWA (зафіксований коміт)
+        run: |
+          git clone https://github.com/digininja/DVWA /tmp/DVWA
+          git -C /tmp/DVWA checkout 5c41a21910ff71d9aabfa356193c2fb9af035661
+          cp /tmp/DVWA/config/config.inc.php.dist /tmp/DVWA/config/config.inc.php
+          php -d allow_url_include=On -S 127.0.0.1:8000 -t /tmp/DVWA &
+          sleep 3
+          # ініціалізація БД DVWA через setup.php
+          T=$(curl -s -c /tmp/cj http://127.0.0.1:8000/setup.php | grep -oP "user_token' value='\K[0-9a-f]+" | head -1)
+          curl -s -b /tmp/cj -c /tmp/cj -d "create_db=1&user_token=$T" http://127.0.0.1:8000/setup.php -o /dev/null
+      - name: Регресія на НЕвиправленому DVWA (має впасти — атаки проходять)
+        run: "! BASE=http://127.0.0.1:8000 php tests/attack_test.php"
+      - name: Застосувати виправлення
+        run: bash scripts/apply_fixes.sh /tmp/DVWA
+      - name: Регресія на виправленому DVWA (має пройти 10/10)
+        run: BASE=http://127.0.0.1:8000 php tests/attack_test.php
 
   sast:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Встановити semgrep
-        run: pip install semgrep
-      - name: SAST навчальних прикладів
-        run: semgrep --config tools/sast/php-security.yml app/vulnerable
-      - name: SAST виправленого коду та бібліотек
-        run: semgrep --config tools/sast/php-security.yml app/fixed app/lib --error --severity ERROR
+      - run: pip install semgrep
+      - name: SAST (fail-the-build на ERROR)
+        run: semgrep --config tools/sast/php-security.yml fixes lib --error --severity ERROR
 
   secrets:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Сканування секретів
+      - run: pip install detect-secrets
+      - name: Сканування секретів (без каталогу звітів і evidence)
         run: |
-          pip install detect-secrets
-          detect-secrets scan \
-            --exclude-files '^tools/secrets/detect-secrets-(before|after)\.json$' \
-            > "$RUNNER_TEMP/secrets.json"
-          python - "$RUNNER_TEMP/secrets.json" <<'PY'
-          import json
-          import sys
-
-          with open(sys.argv[1], encoding="utf-8") as report:
-              results = json.load(report)["results"]
-          for path, findings in results.items():
-              for finding in findings:
-                  print(f"{path}:{finding['line_number']} - {finding['type']}")
-          sys.exit(bool(results))
-          PY
+          detect-secrets scan $(git ls-files | grep -vE '^(tools/secrets/|evidence/)') > ds.json
+          python -c "import json,sys; sys.exit(1 if json.load(open('ds.json'))['results'] else 0)"

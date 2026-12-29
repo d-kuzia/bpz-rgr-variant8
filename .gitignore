@@ -1,23 +1,11 @@
-# Синтетичні тестові фікстури (генеруються тестами, не зберігаються у VCS)
-/secret.txt
-/.env
-*.bak
-
-# Завантаження/зберігання під час роботи стенда
-/hackable/uploads/*
-!/hackable/uploads/.gitkeep
-/storage/uploads/*
-!/storage/uploads/.htaccess
-
-# Залежності та артефакти
 /vendor/
 /node_modules/
 *.log
-
-# Службове
 .DS_Store
 .idea/
 .vscode/
-
-# Джерела для скриншотів-доказів (містять синтетичні маркери)
-/docs/img/*.txt
+docs/report.tex
+docs/*.aux
+docs/*.log
+docs/*.out
+bpz-rgr-variant8.bundle

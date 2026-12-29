@@ -1,14 +1,48 @@
-\setcounter{secnumdepth}{-2}
+\usepackage{graphicx}
+\setcounter{secnumdepth}{2}
+
+% --- Код: переносимо довгі рядки, inline-код робить фільтр format.lua ---
 \usepackage{fvextra}
+\fvset{breaklines=true,breakanywhere=true}
 \DefineVerbatimEnvironment{Highlighting}{Verbatim}{breaklines,breakanywhere,commandchars=\\\{\}}
+\DefineVerbatimEnvironment{verbatim}{Verbatim}{breaklines,breakanywhere}
+
+% --- Рисунки/таблиці на місці; підписи без автоміток (нумеруємо вручну) ---
 \usepackage{float}
 \makeatletter
 \def\fps@figure{H}
+\def\fps@table{H}
 \makeatother
 \usepackage{caption}
-\AtBeginDocument{%
-  \renewcommand{\figurename}{Рисунок}%
-  \renewcommand{\tablename}{Таблиця}%
-  \captionsetup{labelsep=period, font=small}%
-}
-\setlength{\emergencystretch}{3em}
+\captionsetup{labelformat=empty, labelsep=none, font=small, justification=centering, skip=4pt}
+
+% --- Таблиці: суцільна сітка, трохи вищі рядки ---
+\usepackage{etoolbox}
+\AtBeginEnvironment{longtable}{\small}
+\setlength{\tabcolsep}{4pt}
+\usepackage{ragged2e}
+\usepackage{array}
+\usepackage{longtable}
+\renewcommand{\arraystretch}{1.25}
+
+% --- URL переносяться ---
+\usepackage{xurl}
+
+% --- Заголовки за ДСТУ (14 пт напівжирні) ---
+\usepackage{titlesec}
+\titleformat{\section}
+  {\normalfont\normalsize\bfseries\centering}{РОЗДІЛ\ \thesection.}{0.4em}{\MakeUppercase}
+\titleformat{name=\section,numberless}
+  {\normalfont\normalsize\bfseries\centering}{}{0pt}{\MakeUppercase}
+\titleformat{\subsection}
+  {\normalfont\normalsize\bfseries\raggedright}{\thesubsection}{0.5em}{}
+\titleformat{name=\subsection,numberless}
+  {\normalfont\normalsize\bfseries\raggedright}{}{0pt}{}
+\titlespacing*{\section}{0pt}{14pt}{8pt}
+\titlespacing*{\subsection}{0pt}{10pt}{6pt}
+
+% --- Абзац із відступом першого рядка ---
+\usepackage{indentfirst}
+\setlength{\parindent}{1.25cm}
+
+\setlength{\emergencystretch}{2em}

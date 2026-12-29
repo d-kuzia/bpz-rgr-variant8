@@ -1,0 +1,13 @@
+FAIL - FI low: /etc/passwd заблоковано
+FAIL - FI low: traversal заблоковано
+FAIL - FI low: php://filter заблоковано
+FAIL - FI medium: ....// заблоковано
+FAIL - FI high: file:// заблоковано
+ok   - FI: легітимну сторінку include.php дозволено (функціональність збережено)
+FAIL - Upload low: shell.php відхилено
+FAIL - Upload medium: shell.php з image/jpeg відхилено
+FAIL - Upload high: GIF/PHP-поліглот .jpg відхилено
+FAIL - Upload: справжній PNG прийнято (функціональність збережено)
+
+1..10
+# passed 1, failed 9

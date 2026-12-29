@@ -3,32 +3,20 @@ digraph DFD {
   graph [fontname="Liberation Serif", fontsize=12, nodesep=0.5, ranksep=0.9, bgcolor="white"];
   node  [fontname="Liberation Serif", fontsize=11];
   edge  [fontname="Liberation Serif", fontsize=10];
-
-  // Зовнішня сутність (поза межею довіри)
-  attacker [shape=box, style="bold", label="Зовнішня сутність:\nбраузер користувача /\nзловмисника"];
-
-  // Межа довіри — контейнер DVWA
+  attacker [shape=box, style="bold", label="Зовнішня сутність:\nавтентифікований\nкористувач DVWA"];
   subgraph cluster_tb {
-    label="Межа довіри: контейнер DVWA (127.0.0.1:8080)";
+    label="Межа довіри: контейнер DVWA (127.0.0.1:8000, www-data)";
     style="dashed"; color="#999999"; fontsize=12;
-
-    p1 [shape=ellipse, style=filled, fillcolor="#eef4ff",
-        label="P1\nОбробник завантаження\n(file_upload.php)"];
-    p2 [shape=ellipse, style=filled, fillcolor="#eef4ff",
-        label="P2\nОбробник сторінок\n(file_inclusion.php, ?page=)"];
-
-    d1 [shape=box, style="filled", fillcolor="#f3f3f3",
-        label="D1  Каталог завантажень\n(hackable/uploads)"];
-    d2 [shape=box, style="filled", fillcolor="#f3f3f3",
-        label="D2  Каталог сторінок\n(hackable/pages)"];
-    d3 [shape=box, style="filled", fillcolor="#fdeeee",
-        label="D3  Файлова система ОС\n(/etc, конфіги, вих. код)"];
+    p1 [shape=ellipse, style=filled, fillcolor="#eef4ff", label="P1  /vulnerabilities/upload/\n(move_uploaded_file)"];
+    p2 [shape=ellipse, style=filled, fillcolor="#eef4ff", label="P2  /vulnerabilities/fi/\n(include($file))"];
+    d1 [shape=box, style="filled", fillcolor="#f3f3f3", label="D1  hackable/uploads"];
+    d2 [shape=box, style="filled", fillcolor="#f3f3f3", label="D2  vulnerabilities/fi\n(file1..3.php)"];
+    d3 [shape=box, style="filled", fillcolor="#fdeeee", label="D3  ФС ОС\n(/etc, вих. код, config)"];
   }
-
-  attacker -> p1 [label="F1: HTTP POST файл\n(multipart)"];
+  attacker -> p1 [label="F1: POST файл\n(multipart)"];
   p1 -> d1       [label="F2: запис файлу"];
-  attacker -> p2 [label="F3: HTTP GET ?page=…"];
-  p2 -> d2       [label="F4: читання сторінки"];
-  p2 -> d3       [label="F5: обхід каталогів\n(../../etc/passwd)", color="#c0392b", fontcolor="#c0392b", style=bold];
-  d1 -> attacker [label="F6: доступ до\nзавантаженого скрипту", color="#c0392b", fontcolor="#c0392b", style=bold];
+  attacker -> p2 [label="F3: GET ?page="];
+  p2 -> d2       [label="F4: include сторінки"];
+  p2 -> d3       [label="F5: обхід каталогів /\nphp://filter", color="#c0392b", fontcolor="#c0392b", style=bold];
+  d1 -> p2       [label="F6: include\nзавантаженого файлу", color="#c0392b", fontcolor="#c0392b", style=bold];
 }

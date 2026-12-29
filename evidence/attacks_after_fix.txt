@@ -1,0 +1,15 @@
+# Ті самі атаки проти ВИПРАВЛЕНОГО DVWA (fi+upload, рівні low/medium/high):
+
+REQUEST:  GET /vulnerabilities/fi/?page=/etc/passwd   (security=low)
+RESPONSE: ERROR: File not found!
+REQUEST:  GET /vulnerabilities/fi/?page=include.php   (легітимна — дозволено)
+RESPONSE: HTTP 200 (сторінку підключено)
+REQUEST:  GET /vulnerabilities/fi/?page=file:///etc/passwd   (security=high)
+RESPONSE: ERROR: File not found!
+
+REQUEST:  POST /vulnerabilities/upload/  (uploaded=shell.php)   (security=low)
+RESPONSE: <pre>Extension not allowed</pre>
+REQUEST:  GET /hackable/uploads/shell.php?cmd=id   (перевірка, що шелу немає)
+RESPONSE: HTTP 404 (Not Found)
+REQUEST:  POST /vulnerabilities/upload/  (fileshell.jpg: GIF+PHP)   (security=high)
+RESPONSE: <pre>Extension does not match content</pre>
