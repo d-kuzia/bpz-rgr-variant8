@@ -9,10 +9,10 @@ jobs:
       mariadb:
         image: mariadb:10.6
         env:
-          MYSQL_ROOT_PASSWORD: root
+          MYSQL_ROOT_PASSWORD: root # pragma: allowlist secret
           MYSQL_DATABASE: dvwa
           MYSQL_USER: dvwa
-          MYSQL_PASSWORD: p@ssw0rd
+          MYSQL_PASSWORD: p@ssw0rd # pragma: allowlist secret
         ports: ["127.0.0.1:3306:3306"]
         options: >-
           --health-cmd="mysqladmin ping" --health-interval=5s
@@ -26,7 +26,8 @@ jobs:
           git clone https://github.com/digininja/DVWA /tmp/DVWA
           git -C /tmp/DVWA checkout 5c41a21910ff71d9aabfa356193c2fb9af035661
           cp /tmp/DVWA/config/config.inc.php.dist /tmp/DVWA/config/config.inc.php
-          php -d allow_url_include=On -S 127.0.0.1:8000 -t /tmp/DVWA &
+          php -d allow_url_include=On -S 127.0.0.1:8000 -t /tmp/DVWA >/tmp/dvwa.log 2>&1 &
+          echo $! >/tmp/dvwa.pid
           sleep 3
           # ініціалізація БД DVWA через setup.php
           T=$(curl -s -c /tmp/cj http://127.0.0.1:8000/setup.php | grep -oP "user_token' value='\K[0-9a-f]+" | head -1)
@@ -34,7 +35,13 @@ jobs:
       - name: Регресія на НЕвиправленому DVWA (має впасти — атаки проходять)
         run: "! BASE=http://127.0.0.1:8000 php tests/attack_test.php"
       - name: Застосувати виправлення
-        run: bash scripts/apply_fixes.sh /tmp/DVWA
+        run: |
+          bash scripts/apply_fixes.sh /tmp/DVWA
+          kill "$(cat /tmp/dvwa.pid)"
+          sleep 1
+          php -d allow_url_include=On -S 127.0.0.1:8000 -t /tmp/DVWA >/tmp/dvwa.log 2>&1 &
+          echo $! >/tmp/dvwa.pid
+          sleep 2
       - name: Регресія на виправленому DVWA (має пройти 10/10)
         run: BASE=http://127.0.0.1:8000 php tests/attack_test.php
 
