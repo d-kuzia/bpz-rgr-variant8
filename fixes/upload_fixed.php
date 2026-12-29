@@ -6,7 +6,7 @@
  * перевірка реального вмісту (getimagesize/finfo), відповідність розширення
  * типу, обмеження розміру та безпечне серверне ім'я.
  */
-require_once DVWA_WEB_PAGE_TO_ROOT . 'bpz_lib/upload_validator.php';
+require_once dirname(__DIR__, 3) . '/bpz_lib/upload_validator.php';
 
 if( isset( $_POST[ 'Upload' ] ) ) {
     $validator = new UploadValidator( 100000 );

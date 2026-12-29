@@ -8,7 +8,7 @@
  * Виконується перед include($file) у vulnerabilities/fi/index.php:
  * у разі недозволеного введення обробник завершує роботу до include().
  */
-require_once DVWA_WEB_PAGE_TO_ROOT . 'bpz_lib/path_guard.php';
+require_once dirname(__DIR__, 3) . '/bpz_lib/path_guard.php';
 
 $file = $_GET[ 'page' ];
 

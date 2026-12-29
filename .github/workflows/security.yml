@@ -54,4 +54,13 @@ jobs:
       - name: Сканування секретів (без каталогу звітів і evidence)
         run: |
           detect-secrets scan $(git ls-files | grep -vE '^(tools/secrets/|evidence/)') > ds.json
-          python -c "import json,sys; sys.exit(1 if json.load(open('ds.json'))['results'] else 0)"
+          python - <<'PY'
+          import json
+          import sys
+
+          results = json.load(open("ds.json", encoding="utf-8"))["results"]
+          for path, findings in sorted(results.items()):
+              detectors = sorted({finding.get("type", "unknown") for finding in findings})
+              print(f"Підозрілий збіг: {path} ({', '.join(detectors)})")
+          sys.exit(1 if results else 0)
+          PY
